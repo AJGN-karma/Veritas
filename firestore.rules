@@ -1,0 +1,45 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Users Collection
+    match /users/{userId} {
+      allow read, write: if isOwner(userId) && isValidId(userId);
+    }
+
+    // Fact Checks Collection
+    match /fact_checks/{factCheckId} {
+      allow read: if true;
+      allow create: if isValidId(factCheckId) && request.resource.data.claim is string && request.resource.data.claim.size() <= 10000;
+      allow update, delete: if isSignedIn() && isValidId(factCheckId) && resource.data.userId == request.auth.uid;
+    }
+
+    // Trending Claims Collection
+    match /trending_claims/{trendingClaimId} {
+      allow read: if true;
+      allow write: if isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+  }
+}

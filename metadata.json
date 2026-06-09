@@ -1,0 +1,12 @@
+{
+  "name": "VERITAS",
+  "description": "AI-powered real-time news fact-checking platform. Spot misinformation instantly with futuristic cyber-intelligence dashboard.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone",
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
